@@ -133,10 +133,6 @@ curl -X POST http://127.0.0.1:8000/predict \
 | Test F1             | —            | **0.9029** |
 | Test Accuracy       | —            | **0.8913** |
 
----
 
-## AI Tool Usage
 
-GitHub Copilot and Claude (Anthropic) were used to assist with code structure 
-and documentation. All logic, design decisions, preprocessing justifications, 
-and results analysis are the student's own work.
+
