@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Disease Predictor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 16px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #c0392b;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: #718096;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 28px 32px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4a5568;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field .hint {
+      font-size: 0.74rem;
+      color: #a0aec0;
+    }
+    .field input, .field select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      transition: border-color .2s;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #c0392b;
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.12);
+    }
+
+    .btn {
+      margin-top: 22px;
+      width: 100%;
+      padding: 12px;
+      background: #c0392b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn:hover { background: #a93226; }
+    .btn:disabled { background: #e2e8f0; color: #a0aec0; cursor: not-allowed; }
+
+    #result {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      display: none;
+    }
+    .result-positive {
+      background: #fff5f5;
+      border: 2px solid #fc8181;
+    }
+    .result-negative {
+      background: #f0fff4;
+      border: 2px solid #68d391;
+    }
+    .result-label {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .result-positive .result-label { color: #c0392b; }
+    .result-negative .result-label { color: #276749; }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-top: 4px;
+      color: #4a5568;
+    }
+
+    .progress-bar-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      transition: width .6s ease;
+    }
+    .bar-positive { background: #fc8181; }
+    .bar-negative { background: #68d391; }
+
+    #error-msg {
+      margin-top: 14px;
+      color: #c0392b;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: #a0aec0;
+    }
+  </style>
+</head>
+<body>
+  <h1>❤️ Heart Disease Predictor</h1>
+  <p class="subtitle">Enter patient clinical data and click Predict</p>
+
+  <div class="card">
+    <div class="grid">
+
+      <div class="field">
+        <label>Age</label>
+        <span class="hint">Years (1 – 120)</span>
+        <input id="Age" type="number" min="1" max="120" value="54" />
+      </div>
+
+      <div class="field">
+        <label>Sex</label>
+        <span class="hint">M = Male, F = Female</span>
+        <select id="Sex">
+          <option value="M">M — Male</option>
+          <option value="F">F — Female</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Chest Pain Type</label>
+        <span class="hint">ATA / NAP / ASY / TA</span>
+        <select id="ChestPainType">
+          <option value="ATA">ATA — Atypical Angina</option>
+          <option value="NAP">NAP — Non-Anginal Pain</option>
+          <option value="ASY" selected>ASY — Asymptomatic</option>
+          <option value="TA">TA — Typical Angina</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Resting Blood Pressure</label>
+        <span class="hint">mm Hg (1 – 300)</span>
+        <input id="RestingBP" type="number" min="1" max="300" value="130" />
+      </div>
+
+      <div class="field">
+        <label>Cholesterol</label>
+        <span class="hint">mg/dL (0 = not measured)</span>
+        <input id="Cholesterol" type="number" min="0" max="700" value="250" />
+      </div>
+
+      <div class="field">
+        <label>Fasting Blood Sugar &gt; 120</label>
+        <span class="hint">0 = No, 1 = Yes</span>
+        <select id="FastingBS">
+          <option value="0">0 — No</option>
+          <option value="1">1 — Yes</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Resting ECG</label>
+        <span class="hint">Normal / ST / LVH</span>
+        <select id="RestingECG">
+          <option value="Normal" selected>Normal</option>
+          <option value="ST">ST — ST-T wave abnormality</option>
+          <option value="LVH">LVH — Left ventricular hypertrophy</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Max Heart Rate</label>
+        <span class="hint">bpm (60 – 220)</span>
+        <input id="MaxHR" type="number" min="60" max="220" value="150" />
+      </div>
+
+      <div class="field">
+        <label>Exercise Angina</label>
+        <span class="hint">Y = Yes, N = No</span>
+        <select id="ExerciseAngina">
+          <option value="N" selected>N — No</option>
+          <option value="Y">Y — Yes</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Oldpeak (ST depression)</label>
+        <span class="hint">Numeric value (–5 to 10)</span>
+        <input id="Oldpeak" type="number" step="0.1" min="-5" max="10" value="1.0" />
+      </div>
+
+      <div class="field">
+        <label>ST Slope</label>
+        <span class="hint">Up / Flat / Down</span>
+        <select id="ST_Slope">
+          <option value="Up">Up</option>
+          <option value="Flat" selected>Flat</option>
+          <option value="Down">Down</option>
+        </select>
+      </div>
+
+    </div><!-- /grid -->
+
+    <button class="btn" id="predictBtn" onclick="predict()">🔍 Predict</button>
+
+    <div id="error-msg"></div>
+
+    <div id="result">
+      <div class="result-label" id="result-label"></div>
+      <div class="result-row">
+        <span>Probability of Heart Disease:</span>
+        <strong id="result-prob"></strong>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="result-bar"></div>
+      </div>
+      <div class="result-row" style="margin-top:8px">
+        <span>Confidence:</span>
+        <strong id="result-conf"></strong>
+      </div>
+    </div>
+  </div><!-- /card -->
+
+  <footer>CET351 Machine Learning Project · Heart Disease Prediction · GBM Model</footer>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+
+    async function predict() {
+      const btn  = document.getElementById("predictBtn");
+      const err  = document.getElementById("error-msg");
+      const res  = document.getElementById("result");
+      err.style.display = "none";
+      res.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Predicting…";
+
+      const payload = {
+        Age:            parseInt(document.getElementById("Age").value),
+        Sex:            document.getElementById("Sex").value,
+        ChestPainType:  document.getElementById("ChestPainType").value,
+        RestingBP:      parseInt(document.getElementById("RestingBP").value),
+        Cholesterol:    parseFloat(document.getElementById("Cholesterol").value),
+        FastingBS:      parseInt(document.getElementById("FastingBS").value),
+        RestingECG:     document.getElementById("RestingECG").value,
+        MaxHR:          parseInt(document.getElementById("MaxHR").value),
+        ExerciseAngina: document.getElementById("ExerciseAngina").value,
+        Oldpeak:        parseFloat(document.getElementById("Oldpeak").value),
+        ST_Slope:       document.getElementById("ST_Slope").value,
+      };
+
+      try {
+        const resp = await fetch(`${API}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!resp.ok) {
+          const detail = await resp.json();
+          throw new Error(detail.detail || "Server error");
+        }
+
+        const data = await resp.json();
+        const pct  = (data.probability_disease * 100).toFixed(1);
+        const pos  = data.prediction === 1;
+
+        document.getElementById("result-label").textContent =
+          pos ? "⚠️  " + data.prediction_label : "✅  " + data.prediction_label;
+
+        document.getElementById("result-prob").textContent = pct + "%";
+        document.getElementById("result-conf").textContent = data.confidence;
+
+        const bar = document.getElementById("result-bar");
+        bar.style.width   = pct + "%";
+        bar.className     = "progress-bar " + (pos ? "bar-positive" : "bar-negative");
+
+        res.className = "result " + (pos ? "result-positive" : "result-negative");
+        res.style.display = "block";
+
+      } catch (e) {
+        err.textContent   = "Error: " + e.message;
+        err.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔍 Predict";
+      }
+    }
+  </script>
+</body>
+</html>

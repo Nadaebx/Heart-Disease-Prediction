@@ -1,0 +1,8 @@
+Heart Failure Prediction Dataset
+=================================
+Source  : https://www.kaggle.com/datasets/fedesoriano/heart-failure-prediction
+License : Open Database License (ODbL)
+Size    : 918 rows × 12 columns
+Target  : HeartDisease (binary: 0 = no disease, 1 = disease)
+
+The file heart.csv is included directly in this repository.
